@@ -72,7 +72,12 @@ export interface PortfolioContent {
   meta: {
     siteUrl: string;
     title: string;
+    titleTemplate: string;
     description: string;
+    locale: string;
+    lastUpdated: string;
+    /** Optional Google Search Console verification token (left blank if unused). */
+    googleSiteVerification: string;
     keywords: string[];
   };
   profile: {
@@ -107,18 +112,34 @@ export interface PortfolioContent {
 export const content: PortfolioContent = {
   meta: {
     siteUrl: 'https://afroz-sk-portfolio.vercel.app',
-    title: 'Afroz Sheikh — Full-Stack Developer',
+    title: 'Afroz Sheikh — Full-Stack Developer (MERN & TypeScript)',
+    titleTemplate: '%s | Afroz Sheikh',
     description:
-      'Interactive 3D exploded-view portfolio of Afroz Sheikh, a Full-Stack Developer specializing in React, Node.js, MongoDB, MySQL, and TypeScript.',
+      'Portfolio of Afroz Sheikh, a Full-Stack Developer from Maharashtra, India building scalable web apps with React, Next.js, Node.js, MongoDB, MySQL & TypeScript.',
+    locale: 'en_IN',
+    lastUpdated: '2026-12-22',
+    googleSiteVerification: '',
     keywords: [
       'Afroz Sheikh',
+      'Afroz Sheikh portfolio',
       'Full-Stack Developer',
-      'MERN Stack',
-      'TypeScript',
-      'React',
+      'Full-Stack Developer India',
+      'MERN Stack Developer',
+      'React.js Developer',
       'Next.js',
       'Node.js',
-      'Portfolio',
+      'Express.js',
+      'TypeScript',
+      'JavaScript',
+      'MongoDB',
+      'MySQL',
+      'PostgreSQL',
+      'Tailwind CSS',
+      'AWS',
+      'Chhatrapati Sambhajinagar',
+      'Maharashtra',
+      'Software Engineer',
+      'Web Developer',
     ],
   },
   profile: {

@@ -23,32 +23,85 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+const siteUrl = content.meta.siteUrl.replace(/\/+$/, '');
+
 export const viewport: Viewport = {
   themeColor: '#07080A',
+  colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(content.meta.siteUrl),
-  title: content.meta.title,
+  metadataBase: new URL(siteUrl),
+  applicationName: content.profile.name,
+  title: {
+    default: content.meta.title,
+    template: content.meta.titleTemplate,
+  },
   description: content.meta.description,
   keywords: content.meta.keywords,
+  authors: [{ name: content.profile.name, url: siteUrl }],
+  creator: content.profile.name,
+  publisher: content.profile.name,
+  category: 'technology',
+  referrer: 'origin-when-cross-origin',
+  formatDetection: {
+    telephone: false,
+    address: false,
+  },
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
   openGraph: {
-    type: 'website',
-    url: content.meta.siteUrl,
+    type: 'profile',
+    firstName: 'Afroz',
+    lastName: 'Sheikh',
+    url: siteUrl,
     title: content.meta.title,
     description: content.meta.description,
     siteName: content.profile.name,
+    locale: content.meta.locale,
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: `${content.profile.name} — ${content.profile.role}`,
+        type: 'image/png',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: content.meta.title,
     description: content.meta.description,
+    images: [
+      {
+        url: '/opengraph-image',
+        alt: `${content.profile.name} — ${content.profile.role}`,
+      },
+    ],
   },
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+    apple: [{ url: '/apple-icon', sizes: '180x180', type: 'image/png' }],
   },
+  manifest: '/manifest.webmanifest',
+  ...(content.meta.googleSiteVerification
+    ? { verification: { google: content.meta.googleSiteVerification } }
+    : {}),
 };
 
 export default function RootLayout({

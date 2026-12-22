@@ -64,7 +64,7 @@ Any blank optional field is **automatically hidden** in the UI — nothing is fa
   - Mobile bottom thumb dock with 44px+ touch targets.
   - **Easter egg:** Tap or click the 3D core 5 times for a particle burst and magnetic rebuild.
   - **Accessibility & resilience:** Respects `prefers-reduced-motion`, includes WebGL ErrorBoundary + context-loss static SVG fallback, lowers particle count and pixel ratio on weaker/mobile devices, and renders readable text before 3D loads.
-- **SEO & Social Preview:** Auto-generated Open Graph preview image (`src/app/opengraph-image.tsx`), custom SVG favicon (`src/app/icon.svg`), and metadata in `src/app/layout.tsx`.
+- **SEO, AI Search & Social Preview:** Complete metadata (`alternates.canonical`, Open Graph `profile`, Twitter Card, `robots` directives), Schema.org JSON-LD `@graph` (`Person`, `WebSite`, `ProfilePage`, `ItemList` of `SoftwareSourceCode` projects, and `BreadcrumbList` on `/quick-view`), `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/manifest.webmanifest`, `/apple-icon`, `/icon.svg`, and `/opengraph-image`. Set `meta.siteUrl` and optional `meta.googleSiteVerification` inside `src/data/content.ts`.
 
 ## Design Choices Made Where Unspecified
 

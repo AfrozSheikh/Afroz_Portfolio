@@ -3,15 +3,49 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
 import { content } from '@/data/content';
 import { QuickViewActions } from '@/components/QuickViewActions';
+import { buildQuickViewJsonLd, serializeJsonLd } from '@/lib/seo';
+
+const quickViewTitle = 'Quick View';
+const quickViewDescription = `Concise single-page overview of projects, skills, experience, education, and contact for ${content.profile.name}, Full-Stack Developer.`;
 
 export const metadata: Metadata = {
-  title: `Quick View — ${content.profile.name}`,
-  description: `Concise single-page overview of projects, skills, experience, and contact for ${content.profile.name}.`,
+  title: quickViewTitle,
+  description: quickViewDescription,
+  alternates: {
+    canonical: '/quick-view',
+  },
+  openGraph: {
+    type: 'website',
+    url: '/quick-view',
+    title: `${quickViewTitle} — ${content.profile.name}`,
+    description: quickViewDescription,
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: `${content.profile.name} — Quick View`,
+        type: 'image/png',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${quickViewTitle} — ${content.profile.name}`,
+    description: quickViewDescription,
+    images: ['/opengraph-image'],
+  },
 };
 
 export default function QuickViewPage() {
+  const jsonLd = serializeJsonLd(buildQuickViewJsonLd());
+
   return (
     <div className="min-h-screen bg-bg text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd }}
+      />
       <div className="blueprint-grid pointer-events-none fixed inset-0 opacity-35" />
 
       <div className="relative z-10 mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-16">
