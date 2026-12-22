@@ -1,20 +1,21 @@
 import type { Metadata, Viewport } from 'next';
-import { Bebas_Neue, Inter, JetBrains_Mono } from 'next/font/google';
+import { Archivo, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
 import { content } from '@/data/content';
-import { PortfolioProvider } from '@/components/portfolio-provider';
 import { VisitorTracker } from '@/components/VisitorTracker';
 import './globals.css';
 
-const bebasNeue = Bebas_Neue({
-  weight: '400',
+const archivo = Archivo({
   subsets: ['latin'],
-  variable: '--font-bebas',
+  axes: ['wdth'],
+  variable: '--font-archivo',
   display: 'swap',
 });
 
-const inter = Inter({
+const instrumentSerif = Instrument_Serif({
+  weight: '400',
+  style: ['normal', 'italic'],
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-instrument',
   display: 'swap',
 });
 
@@ -27,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
 const siteUrl = content.meta.siteUrl.replace(/\/+$/, '');
 
 export const viewport: Viewport = {
-  themeColor: '#07080A',
+  themeColor: '#07060B',
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
@@ -113,7 +114,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bebasNeue.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${archivo.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
       <body className="bg-bg font-sans text-ink antialiased">
         <a
@@ -122,10 +123,8 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <PortfolioProvider>
-          <VisitorTracker />
-          {children}
-        </PortfolioProvider>
+        <VisitorTracker />
+        {children}
       </body>
     </html>
   );

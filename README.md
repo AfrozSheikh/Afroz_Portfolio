@@ -1,16 +1,14 @@
-# Afroz Sheikh — Exploded View Portfolio
+# Afroz Sheikh — Portfolio v3
 
-An interactive 3D portfolio built around a procedural 6-layer glowing machine core that disassembles as you scroll and reassembles at the contact section. Replaces the previous terminal and chatbot portfolio with a custom editorial design system, React Three Fiber geometry, GSAP ScrollTrigger choreography, and Lenis smooth scrolling.
+A scroll-driven WebGL portfolio. A single field of ~18,000 GPU particles spells **AFROZ**, then morphs as you scroll — into a planet, a `</>` glyph, a galaxy, a DNA helix and finally a portal around the contact CTA. Push the particles with your cursor (or finger), click/tap for a shockwave.
 
 ## Tech Stack
 
 - **Framework:** Next.js 15 (App Router) + React 19 + TypeScript
-- **Styling:** Tailwind CSS (8px scale, custom tokens)
-- **3D:** `three`, `@react-three/fiber`, `@react-three/drei` (pure code geometry, no external models or HDRIs)
-- **Motion:** `gsap` (ScrollTrigger) + `lenis` smooth scroll
-- **Icons:** `lucide-react`
-- **Fonts:** `Bebas Neue` (headings), `Inter` (body), `JetBrains Mono` (labels) via `next/font/google`
-- **Audio:** Procedural Web Audio API synthesizer (OFF by default, zero audio files)
+- **Styling:** Tailwind CSS with custom tokens (ember `#FF5B23`, ultraviolet `#8C6CFF`, mint `#3DF5C8` on `#07060B`)
+- **WebGL:** raw `three` with a custom vertex/fragment shader — all six formations are morphed on the GPU in one draw call
+- **Motion:** `gsap` + ScrollTrigger, `lenis` smooth scroll
+- **Fonts:** `Archivo` (variable width + weight), `Instrument Serif` (italic accents), `JetBrains Mono` via `next/font/google`
 
 ## Getting Started
 
@@ -21,8 +19,6 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-### Production Build & Type Check
-
 ```bash
 npm run typecheck
 npm run build
@@ -31,48 +27,27 @@ npm run start
 
 ## Editing Content
 
-All portfolio copy, links, skills, projects, timeline entries, and media paths live in **one single file**:
+All copy lives in [`src/data/content.ts`](src/data/content.ts): profile, manifesto (wrap words in `*stars*` to accent them), the stack layers, featured projects (each with a generative `visual`), the archive list and the timeline. Blank optional fields are hidden in the UI.
 
-- [`src/data/content.ts`](src/data/content.ts)
+Live numbers — public repos, the GitHub contribution heatmap and LeetCode counts — are fetched server-side in [`src/lib/stats.ts`](src/lib/stats.ts) and revalidated daily. If an API is unreachable the page falls back to the last known values.
 
-Any blank optional field is **automatically hidden** in the UI — nothing is faked or invented:
+## Sections
 
-| Field | Location | What happens when blank |
-| --- | --- | --- |
-| `profile.photoUrl` | `src/data/content.ts` | Photo frame is hidden; the open 3D iris shell occupies that space. Drop your real portrait at `public/photo.jpg` and set `photoUrl: '/photo.jpg'` to enable the wireframe-to-photo reveal. |
-| `profile.resumeUrl` | `src/data/content.ts` | Resume download button is hidden on both the main site and Quick View. Add `public/resume.pdf` and set `resumeUrl: '/resume.pdf'`. |
-| `projects[].problem` | `src/data/content.ts` | Problem section is hidden in the full-screen case study drawer. |
-| `projects[].result` | `src/data/content.ts` | Result section is hidden in the full-screen case study drawer. |
-| `projects[].githubUrl` / `liveUrl` | `src/data/content.ts` | Individual link button is hidden when empty. |
-| `projects[].screenshots` | `src/data/content.ts` | Screenshot gallery is hidden when empty; add images under `public/projects/` and list `{ src, alt, caption }` entries. |
+1. **Preloader** — boot counter while shaders compile; the curtain lifts and the particles assemble into the name. Shortened on repeat visits.
+2. **Hero** — particle name, rotating "currently into", live IST clock, magnetic CTAs.
+3. **Tapes** — crossing marquee bands that speed up and reverse with scroll velocity.
+4. **About** — scroll-scrubbed manifesto, count-up live stats with spotlight hover, real GitHub heatmap.
+5. **Stack — "Follow one request"** — a packet travels through Client → API → Logic → Data → AI → Cloud; each node lights up and a network console logs the hop. Ends in `200 OK`.
+6. **Work** — pinned horizontal gallery with 3D tilt and parallax on desktop; sticky stacking cards on mobile. Every card has bespoke animated SVG artwork. Click for a full-screen case study (circular reveal from the click point, Esc to close, next-project flow).
+7. **Archive** — expandable rows with a cursor-following preview card on desktop.
+8. **Journey** — experience, education and achievements as a `git log --graph`, with a scroll-drawn graph line.
+9. **Contact** — variable-font headline that swells around the cursor (auto-waves on touch), magnetic email CTA, copy-to-clipboard, socials, giant gradient sign-off.
 
-## Pages & Features
+Also: `/quick-view` (print-friendly summary), custom 404, fullscreen menu, scroll progress bar, custom cursor on fine pointers.
 
-- **`/`** — Full 6-section exploded-view 3D experience:
-  1. **Loader:** Procedural assembly animation with progress counter (capped under 2s, skipped on repeat visits via `sessionStorage`).
-  2. **Hero:** Letter-by-letter name reveal, cursor-reactive & drag-to-spin 3D core, and scroll cue.
-  3. **About:** Outer shell & iris blades open on scroll; line-by-line biography reveal; optional wireframe-to-photo reveal.
-  4. **Skills:** Orbital layer filters & selectable skill chips (no percentage bars) that trace and highlight matching project modules and 3D cartridges.
-  5. **Projects:** Stacked module rows synced to slide-out 3D cartridges; full-screen case studies with unique accents, keyboard arrow navigation, Escape to close, and mobile swipe support.
-  6. **Experience & Education:** Scroll-drawn SVG circuit timeline with expandable nodes for experience, hackathon/open-source/DSA milestones, and education.
-  7. **Contact:** Reassembled core, magnetic "Let's talk" button, one-click email copy, conditional resume download, and social links.
-- **`/quick-view`** — Clean, fast, print-friendly single-page overview of projects, skills, experience/education, and contact.
-- **Custom 404** — Scattered broken 3D core with a **"Repair and go home"** reassembly button.
-- **Extras:**
-  - Desktop right-side progress rail & precision custom cursor (auto-disabled on touch & reduced motion).
-  - `Ctrl+K` / `Cmd+K` command menu for instant navigation, project opening, Quick View, copy email, and sound toggle.
-  - Mobile bottom thumb dock with 44px+ touch targets.
-  - **Easter egg:** Tap or click the 3D core 5 times for a particle burst and magnetic rebuild.
-  - **Accessibility & resilience:** Respects `prefers-reduced-motion`, includes WebGL ErrorBoundary + context-loss static SVG fallback, lowers particle count and pixel ratio on weaker/mobile devices, and renders readable text before 3D loads.
-- **SEO, AI Search & Social Preview:** Complete metadata (`alternates.canonical`, Open Graph `profile`, Twitter Card, `robots` directives), Schema.org JSON-LD `@graph` (`Person`, `WebSite`, `ProfilePage`, `ItemList` of `SoftwareSourceCode` projects, and `BreadcrumbList` on `/quick-view`), `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/manifest.webmanifest`, `/apple-icon`, `/icon.svg`, and `/opengraph-image`. Set `meta.siteUrl` and optional `meta.googleSiteVerification` inside `src/data/content.ts`.
+**Accessibility & resilience:** `prefers-reduced-motion` skips WebGL, the loader and smooth scroll, and makes entrance animations resolve instantly. If WebGL is unavailable or the context is lost, a static gradient name is shown. Particle count and pixel ratio drop on phones and low-core devices.
 
-## Design Choices Made Where Unspecified
-
-- **Framework kept as Next.js 15:** Preserved the existing repository setup and Vercel deployment configuration while removing all legacy terminal, chatbot, Genkit, Firebase, and unused shadcn UI dependencies.
-- **Real data migrated from previous repo:** All name, bio, skills, 3 projects, experience, education, achievements, email, and social links were extracted verbatim from the previous `src/lib/data.ts` so zero dummy or invented content is shown.
-- **Placeholder stock photos removed:** The old `picsum.photos` and Unsplash portrait references were removed; `photoUrl` defaults to empty so no stranger's portrait is displayed.
-- **Third project accent:** Added blueprint cyan (`#4DE1FF`) as the third project cartridge accent alongside the primary electric lime (`#C6FF3D`) and secondary orange (`#FF6A2B`) so every project module has a distinct color identity.
-- **Procedural lighting & audio:** Used studio Three.js lights and Web Audio synthesis instead of external HDRI or MP3 downloads so the app loads fast and reliably offline or on restricted networks.
+**SEO:** metadata, Open Graph/Twitter cards, Schema.org JSON-LD, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/manifest.webmanifest`, `/opengraph-image`.
 
 ## Deploying on Vercel
 

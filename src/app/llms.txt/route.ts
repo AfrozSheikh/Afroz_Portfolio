@@ -16,7 +16,7 @@ export function GET() {
     `Availability: ${content.profile.availability}`,
     '',
     '## Key Pages',
-    `- [Full Interactive Portfolio](${siteUrl}/): 3D exploded-view portfolio experience.`,
+    `- [Full Interactive Portfolio](${siteUrl}/): Scroll-driven WebGL particle portfolio — projects, stack, journey and live GitHub/LeetCode stats.`,
     `- [Quick View Resume Summary](${siteUrl}/quick-view): Plain, fast single-page overview of projects, skills, experience, education, and contact.`,
     '',
     '## Skills',

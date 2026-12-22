@@ -9,24 +9,26 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: '#07080A',
-        surface: '#111318',
-        'surface-elevated': '#171A21',
-        ink: '#F2F0E9',
-        muted: '#8B8F98',
-        accent: '#C6FF3D',
-        secondary: '#FF6A2B',
-        cyan: '#4DE1FF',
-        line: 'rgba(242, 240, 233, 0.1)',
-        'line-strong': 'rgba(242, 240, 233, 0.22)',
+        bg: '#07060B',
+        surface: '#100E17',
+        'surface-elevated': '#18151F',
+        ink: '#F3EFE7',
+        muted: '#8E8999',
+        accent: '#FF5B23',
+        secondary: '#8C6CFF',
+        cyan: '#3DF5C8',
+        line: 'rgba(243, 239, 231, 0.1)',
+        'line-strong': 'rgba(243, 239, 231, 0.22)',
       },
       fontFamily: {
-        display: ['var(--font-bebas)', '"Bebas Neue"', 'sans-serif'],
-        sans: ['var(--font-inter)', '"Inter"', 'system-ui', 'sans-serif'],
+        display: ['var(--font-archivo)', '"Archivo"', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-archivo)', '"Archivo"', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-instrument)', '"Instrument Serif"', 'Georgia', 'serif'],
         mono: ['var(--font-jetbrains)', '"JetBrains Mono"', 'monospace'],
       },
       fontSize: {
         hero: ['clamp(4rem, 14vw, 13rem)', { lineHeight: '0.88', letterSpacing: '-0.015em' }],
+        mega: ['clamp(3.4rem, 13.5vw, 15rem)', { lineHeight: '0.84', letterSpacing: '-0.04em' }],
       },
       spacing: {
         '18': '4.5rem',
@@ -39,10 +41,12 @@ const config: Config = {
       transitionTimingFunction: {
         'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',
         'out-quart': 'cubic-bezier(0.25, 1, 0.5, 1)',
+        'in-out-circ': 'cubic-bezier(0.85, 0, 0.15, 1)',
       },
       boxShadow: {
-        glow: '0 0 40px -8px rgba(198, 255, 61, 0.35)',
-        'glow-orange': '0 0 40px -8px rgba(255, 106, 43, 0.35)',
+        glow: '0 0 40px -8px rgba(255, 91, 35, 0.45)',
+        'glow-orange': '0 0 40px -8px rgba(255, 91, 35, 0.45)',
+        'glow-violet': '0 0 60px -10px rgba(140, 108, 255, 0.5)',
         panel: '0 24px 80px -24px rgba(0, 0, 0, 0.85)',
       },
       keyframes: {
@@ -55,10 +59,14 @@ const config: Config = {
           '40%': { opacity: '1' },
           '100%': { transform: 'translateY(10px)', opacity: '0' },
         },
+        'spin-slow': {
+          to: { transform: 'rotate(360deg)' },
+        },
       },
       animation: {
         'pulse-soft': 'pulse-soft 2.8s ease-in-out infinite',
         'scroll-cue': 'scroll-cue 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite',
+        'spin-slow': 'spin-slow 14s linear infinite',
       },
     },
   },
