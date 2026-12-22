@@ -78,6 +78,16 @@ Any blank optional field is **automatically hidden** in the UI — nothing is fa
 
 1. Push your changes to GitHub (`main` branch).
 2. In Vercel, import or open the connected repository (`Afroz_Portfolio`).
-3. Framework preset is auto-detected as **Next.js**; no environment variables are required.
-4. Build command: `npm run build` (default). Output directory: `.next` (default).
-5. Deploy — Vercel automatically serves `/`, `/quick-view`, custom 404, `/icon.svg`, and `/opengraph-image`.
+3. Framework preset is auto-detected as **Next.js**.
+4. Add the environment variables from `.env.example` in **Vercel → Project Settings → Environment Variables** (`MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `IP_HASH_SALT`).
+5. Deploy — Vercel automatically serves `/`, `/quick-view`, `/admin`, `/api/*`, custom 404, `/icon.svg`, `/apple-icon`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, and `/opengraph-image`.
+
+## Visitor Analytics & `/admin` Dashboard
+
+- **Database schema:** [`src/models/Visit.ts`](src/models/Visit.ts) stores `visitorHash`, `ipMasked`, `country`, `countryCode`, `city`, `region`, `deviceType`, `browser`, `os`, `path`, `referrer`, `screen`, `userAgent`, and timestamps.
+- **API routes:**
+  - `POST /api/analytics/track` — tracks non-bot visits (skips `/admin` and `/api`) and sets a 24-hour `HttpOnly` cookie (`ev_portfolio_visited`, `maxAge: 86400`) so repeat visits from the same browser within 24 hours are not double-counted.
+  - `POST /api/admin/login`, `POST /api/admin/logout`, `GET /api/admin/session` — backend-only credential check with HMAC-signed `HttpOnly` cookie.
+  - `GET /api/admin/analytics` & `DELETE /api/admin/analytics?id=...` — protected dashboard metrics, filters, pagination, and row deletion.
+- **MongoDB Atlas setup:** Copy your cluster host from **Atlas → Database → Connect → Drivers** and replace `<YOUR_CLUSTER_HOST>` inside `.env`, and allow Vercel/your IP under **Network Access** (e.g. `0.0.0.0/0` for serverless Vercel deployments).
+- **SEO isolation:** `/admin` sets `noindex, nofollow` and is excluded in `src/app/robots.ts`.

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Bebas_Neue, Inter, JetBrains_Mono } from 'next/font/google';
 import { content } from '@/data/content';
 import { PortfolioProvider } from '@/components/portfolio-provider';
+import { VisitorTracker } from '@/components/VisitorTracker';
 import './globals.css';
 
 const bebasNeue = Bebas_Neue({
@@ -121,7 +122,10 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <PortfolioProvider>{children}</PortfolioProvider>
+        <PortfolioProvider>
+          <VisitorTracker />
+          {children}
+        </PortfolioProvider>
       </body>
     </html>
   );
