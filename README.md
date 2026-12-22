@@ -1,42 +1,83 @@
-# Afroz Sheikh's Terminal Based Portfolio
+# Afroz Sheikh — Exploded View Portfolio
 
-Welcome to my interactive portfolio! This project is a unique and engaging way to explore my skills, projects, and experience through a simulated terminal interface and an AI-powered assistant.
-
-## Features
-
-- **Terminal Interface**: A fully functional terminal where you can use commands to learn more about me.
-- **AI Assistant**: Chat with my AI assistant to get answers to your questions in a conversational way.
-- **Responsive Design**: The portfolio is optimized for both desktop and mobile devices.
-- **Multiple Themes**: Switch between `light` and `dark` modes to suit your preference.
-
-## How to Use
-
-### Terminal Mode
-
-When you first open the portfolio, you'll be greeted by the terminal. You can start by typing the `help` command to see a list of all available commands.
-
-Some key commands include:
-- `about`: Get a summary about me.
-- `skills`: See a list of my technical skills.
-- `projects`: Explore the projects I've worked on.
-- `experience`: View my professional experience.
-- `contact`: Find out how to get in touch with me.
-- `theme <dark|light>`: Change the visual theme.
-- `clear`: Clear the terminal screen.
-
-### AI Assistant
-
-Click on the **"Assistant"** button to switch to the chat interface. You can ask the AI anything about my profile, such as "Why should I hire you?" or "Tell me more about the SaaS monitoring project."
+An interactive 3D portfolio built around a procedural 6-layer glowing machine core that disassembles as you scroll and reassembles at the contact section. Replaces the previous terminal and chatbot portfolio with a custom editorial design system, React Three Fiber geometry, GSAP ScrollTrigger choreography, and Lenis smooth scrolling.
 
 ## Tech Stack
 
-This portfolio is built with modern technologies, including:
+- **Framework:** Next.js 15 (App Router) + React 19 + TypeScript
+- **Styling:** Tailwind CSS (8px scale, custom tokens)
+- **3D:** `three`, `@react-three/fiber`, `@react-three/drei` (pure code geometry, no external models or HDRIs)
+- **Motion:** `gsap` (ScrollTrigger) + `lenis` smooth scroll
+- **Icons:** `lucide-react`
+- **Fonts:** `Bebas Neue` (headings), `Inter` (body), `JetBrains Mono` (labels) via `next/font/google`
+- **Audio:** Procedural Web Audio API synthesizer (OFF by default, zero audio files)
 
-- **Next.js**: For a fast and optimized React framework.
-- **React**: For building the user interface.
-- **TypeScript**: For type-safe code.
-- **Tailwind CSS**: For modern and responsive styling.
-- **Genkit (Google AI)**: To power the AI assistant.
-- **shadcn/ui**: For beautifully designed and accessible UI components.
+## Getting Started
 
-Thank you for visiting!
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+### Production Build & Type Check
+
+```bash
+npm run typecheck
+npm run build
+npm run start
+```
+
+## Editing Content
+
+All portfolio copy, links, skills, projects, timeline entries, and media paths live in **one single file**:
+
+- [`src/data/content.ts`](src/data/content.ts)
+
+Any blank optional field is **automatically hidden** in the UI — nothing is faked or invented:
+
+| Field | Location | What happens when blank |
+| --- | --- | --- |
+| `profile.photoUrl` | `src/data/content.ts` | Photo frame is hidden; the open 3D iris shell occupies that space. Drop your real portrait at `public/photo.jpg` and set `photoUrl: '/photo.jpg'` to enable the wireframe-to-photo reveal. |
+| `profile.resumeUrl` | `src/data/content.ts` | Resume download button is hidden on both the main site and Quick View. Add `public/resume.pdf` and set `resumeUrl: '/resume.pdf'`. |
+| `projects[].problem` | `src/data/content.ts` | Problem section is hidden in the full-screen case study drawer. |
+| `projects[].result` | `src/data/content.ts` | Result section is hidden in the full-screen case study drawer. |
+| `projects[].githubUrl` / `liveUrl` | `src/data/content.ts` | Individual link button is hidden when empty. |
+| `projects[].screenshots` | `src/data/content.ts` | Screenshot gallery is hidden when empty; add images under `public/projects/` and list `{ src, alt, caption }` entries. |
+
+## Pages & Features
+
+- **`/`** — Full 6-section exploded-view 3D experience:
+  1. **Loader:** Procedural assembly animation with progress counter (capped under 2s, skipped on repeat visits via `sessionStorage`).
+  2. **Hero:** Letter-by-letter name reveal, cursor-reactive & drag-to-spin 3D core, and scroll cue.
+  3. **About:** Outer shell & iris blades open on scroll; line-by-line biography reveal; optional wireframe-to-photo reveal.
+  4. **Skills:** Orbital layer filters & selectable skill chips (no percentage bars) that trace and highlight matching project modules and 3D cartridges.
+  5. **Projects:** Stacked module rows synced to slide-out 3D cartridges; full-screen case studies with unique accents, keyboard arrow navigation, Escape to close, and mobile swipe support.
+  6. **Experience & Education:** Scroll-drawn SVG circuit timeline with expandable nodes for experience, hackathon/open-source/DSA milestones, and education.
+  7. **Contact:** Reassembled core, magnetic "Let's talk" button, one-click email copy, conditional resume download, and social links.
+- **`/quick-view`** — Clean, fast, print-friendly single-page overview of projects, skills, experience/education, and contact.
+- **Custom 404** — Scattered broken 3D core with a **"Repair and go home"** reassembly button.
+- **Extras:**
+  - Desktop right-side progress rail & precision custom cursor (auto-disabled on touch & reduced motion).
+  - `Ctrl+K` / `Cmd+K` command menu for instant navigation, project opening, Quick View, copy email, and sound toggle.
+  - Mobile bottom thumb dock with 44px+ touch targets.
+  - **Easter egg:** Tap or click the 3D core 5 times for a particle burst and magnetic rebuild.
+  - **Accessibility & resilience:** Respects `prefers-reduced-motion`, includes WebGL ErrorBoundary + context-loss static SVG fallback, lowers particle count and pixel ratio on weaker/mobile devices, and renders readable text before 3D loads.
+- **SEO & Social Preview:** Auto-generated Open Graph preview image (`src/app/opengraph-image.tsx`), custom SVG favicon (`src/app/icon.svg`), and metadata in `src/app/layout.tsx`.
+
+## Design Choices Made Where Unspecified
+
+- **Framework kept as Next.js 15:** Preserved the existing repository setup and Vercel deployment configuration while removing all legacy terminal, chatbot, Genkit, Firebase, and unused shadcn UI dependencies.
+- **Real data migrated from previous repo:** All name, bio, skills, 3 projects, experience, education, achievements, email, and social links were extracted verbatim from the previous `src/lib/data.ts` so zero dummy or invented content is shown.
+- **Placeholder stock photos removed:** The old `picsum.photos` and Unsplash portrait references were removed; `photoUrl` defaults to empty so no stranger's portrait is displayed.
+- **Third project accent:** Added blueprint cyan (`#4DE1FF`) as the third project cartridge accent alongside the primary electric lime (`#C6FF3D`) and secondary orange (`#FF6A2B`) so every project module has a distinct color identity.
+- **Procedural lighting & audio:** Used studio Three.js lights and Web Audio synthesis instead of external HDRI or MP3 downloads so the app loads fast and reliably offline or on restricted networks.
+
+## Deploying on Vercel
+
+1. Push your changes to GitHub (`main` branch).
+2. In Vercel, import or open the connected repository (`Afroz_Portfolio`).
+3. Framework preset is auto-detected as **Next.js**; no environment variables are required.
+4. Build command: `npm run build` (default). Output directory: `.next` (default).
+5. Deploy — Vercel automatically serves `/`, `/quick-view`, custom 404, `/icon.svg`, and `/opengraph-image`.

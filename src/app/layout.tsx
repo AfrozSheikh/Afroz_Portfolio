@@ -1,29 +1,53 @@
-import type { Metadata } from 'next';
-import { Toaster } from "@/components/ui/toaster"
+import type { Metadata, Viewport } from 'next';
+import { Bebas_Neue, Inter, JetBrains_Mono } from 'next/font/google';
+import { content } from '@/data/content';
+import { PortfolioProvider } from '@/components/portfolio-provider';
 import './globals.css';
 
+const bebasNeue = Bebas_Neue({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-bebas',
+  display: 'swap',
+});
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains',
+  display: 'swap',
+});
+
+export const viewport: Viewport = {
+  themeColor: '#07080A',
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
-  title: 'Afroz Sheikh – Full-Stack Developer',
-  description: 'The terminal based portfolio of Afroz Sheikh, a full-stack web developer specializing in React, Next.js, Node.js, and TypeScript.',
+  metadataBase: new URL(content.meta.siteUrl),
+  title: content.meta.title,
+  description: content.meta.description,
+  keywords: content.meta.keywords,
   openGraph: {
-    title: 'Afroz Sheikh – Full-Stack Developer',
-    description: 'The terminal based portfolio of Afroz Sheikh.',
     type: 'website',
-    url: 'https://afroz-sk-portfolio.vercel.app/', // Replace with actual URL
-    images: [
-      {
-        url: 'https://picsum.photos/seed/og-image/1200/630', // Replace with actual OG image
-        width: 1200,
-        height: 630,
-        alt: 'Afroz Sheikh Portfolio Terminal',
-      },
-    ],
+    url: content.meta.siteUrl,
+    title: content.meta.title,
+    description: content.meta.description,
+    siteName: content.profile.name,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Afroz Sheikh – Full-Stack Developer',
-    description: 'The interactive terminal portfolio of Afroz Sheikh.',
-    images: ['https://picsum.photos/seed/og-image/1200/630'], // Replace with actual OG image
+    title: content.meta.title,
+    description: content.meta.description,
+  },
+  icons: {
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
   },
 };
 
@@ -33,16 +57,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
-      </head>
-      <body className="font-code">
-        <div className="scanline" />
-        {children}
-        <Toaster />
+    <html
+      lang="en"
+      className={`${bebasNeue.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="bg-bg font-sans text-ink antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-medium focus:uppercase focus:tracking-widest focus:text-bg"
+        >
+          Skip to content
+        </a>
+        <PortfolioProvider>{children}</PortfolioProvider>
       </body>
     </html>
   );
