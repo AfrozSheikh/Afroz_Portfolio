@@ -1,90 +1,40 @@
-'use client';
-
-import React, { useState } from 'react';
-import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
-import { ArrowLeft, Wrench } from 'lucide-react';
-import { StaticCoreFallback } from '@/components/core/StaticCoreFallback';
-import { sound } from '@/lib/sound';
-
-const BrokenCoreCanvas = dynamic(() => import('@/components/core/BrokenCoreCanvas'), {
-  ssr: false,
-  loading: () => <StaticCoreFallback broken className="max-w-[280px]" />,
-});
+import Link from 'next/link';
 
 export default function NotFoundPage() {
-  const router = useRouter();
-  const [repairing, setRepairing] = useState(false);
-
-  const handleRepair = () => {
-    if (repairing) return;
-    setRepairing(true);
-    sound.repair();
-    window.setTimeout(() => {
-      router.push('/');
-    }, 850);
-  };
-
   return (
     <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-bg px-6 py-16 text-center text-ink">
-      <div className="blueprint-grid pointer-events-none fixed inset-0 opacity-50" />
       <div
-        className="pointer-events-none fixed inset-0"
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
         style={{
-          background: repairing
-            ? 'radial-gradient(circle at 50% 42%, rgba(198,255,61,0.16) 0%, rgba(7,8,10,0) 65%)'
-            : 'radial-gradient(circle at 50% 42%, rgba(255,106,43,0.16) 0%, rgba(7,8,10,0) 65%)',
+          background:
+            'radial-gradient(50% 40% at 50% 40%, rgba(255,91,35,0.18), transparent 70%), radial-gradient(40% 40% at 70% 80%, rgba(140,108,255,0.16), transparent 70%)',
         }}
       />
+      <div aria-hidden className="grain" />
 
-      <div className="relative z-10 flex w-full max-w-xl flex-col items-center">
-        <div
-          className={`mb-2 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] ${
-            repairing
-              ? 'border-accent/50 bg-accent/12 text-accent'
-              : 'border-secondary/50 bg-secondary/12 text-secondary'
-          }`}
-        >
-          <span
-            className={`h-2 w-2 rounded-full ${
-              repairing ? 'bg-accent' : 'bg-secondary animate-pulse-soft'
-            }`}
-          />
-          <span>{repairing ? 'Reassembling core...' : '404 // Core fracture detected'}</span>
-        </div>
-
-        <BrokenCoreCanvas repairing={repairing} />
-
-        <h1 className="font-display text-6xl uppercase leading-[0.9] tracking-tight text-ink sm:text-8xl">
-          Module <span className={repairing ? 'text-accent' : 'text-secondary'}>missing</span>
-        </h1>
-
-        <p className="mt-4 max-w-md text-base leading-relaxed text-muted">
-          The route you requested has detached from the assembly. Trigger a repair to
-          snap the core back into alignment and return home.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={handleRepair}
-            disabled={repairing}
-            className="flex min-h-[54px] items-center gap-3 rounded-full bg-accent px-8 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-bg shadow-glow transition hover:opacity-95 disabled:opacity-70"
-          >
-            {repairing ? (
-              <>
-                <Wrench className="h-4 w-4 animate-spin" />
-                <span>Repairing...</span>
-              </>
-            ) : (
-              <>
-                <ArrowLeft className="h-4 w-4" />
-                <span>Repair and go home</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
+      <p className="relative font-mono text-[11px] uppercase tracking-[0.3em] text-muted">
+        <span className="text-accent">GET</span> {'/this-page'} → <span className="text-accent">404</span>
+      </p>
+      <h1
+        className="text-gradient relative mt-6 font-display text-[clamp(7rem,32vw,22rem)] font-black leading-[0.8] tracking-[-0.07em]"
+        style={{ fontVariationSettings: "'wdth' 125" }}
+      >
+        404
+      </h1>
+      <p className="relative mt-8 max-w-md text-lg text-muted">
+        This route got shipped straight to <span className="font-mono text-ink">/dev/null</span>.{' '}
+        <span className="font-serif italic text-ink">Even my bugs have bugs.</span>
+      </p>
+      <Link
+        href="/"
+        className="group relative mt-10 inline-flex h-12 items-center gap-3 rounded-full bg-ink pl-6 pr-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-bg"
+      >
+        Take me home
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-accent transition-transform duration-500 group-hover:-rotate-45">
+          ←
+        </span>
+      </Link>
     </div>
   );
 }

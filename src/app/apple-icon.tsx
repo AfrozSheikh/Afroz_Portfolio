@@ -13,7 +13,7 @@ export default function AppleIcon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#07080A',
+          backgroundColor: '#07060B',
           borderRadius: 36,
           position: 'relative',
         }}
@@ -32,7 +32,7 @@ export default function AppleIcon() {
               width: 96,
               height: 18,
               borderRadius: 6,
-              backgroundColor: '#C6FF3D',
+              backgroundColor: '#FF5B23',
             }}
           />
           <div
@@ -49,7 +49,7 @@ export default function AppleIcon() {
               width: 82,
               height: 18,
               borderRadius: 6,
-              backgroundColor: '#FF6A2B',
+              backgroundColor: '#8C6CFF',
             }}
           />
         </div>

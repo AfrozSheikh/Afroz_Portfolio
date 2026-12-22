@@ -15,7 +15,7 @@ export default function OpengraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#07080A',
+          backgroundColor: '#07060B',
           padding: '64px 72px',
           position: 'relative',
           color: '#F2F0E9',
@@ -66,7 +66,7 @@ export default function OpengraphImage() {
               fontSize: 20,
               letterSpacing: '0.2em',
               textTransform: 'uppercase',
-              color: '#C6FF3D',
+              color: '#FF5B23',
             }}
           >
             <div
@@ -74,10 +74,10 @@ export default function OpengraphImage() {
                 width: 12,
                 height: 12,
                 borderRadius: 9999,
-                backgroundColor: '#C6FF3D',
+                backgroundColor: '#FF5B23',
               }}
             />
-            <span>EXPLODED VIEW // CORE PORTFOLIO</span>
+            <span>PORTFOLIO // V3</span>
           </div>
           <div
             style={{
@@ -137,7 +137,7 @@ export default function OpengraphImage() {
                   height: 8,
                   borderRadius: 4,
                   backgroundColor:
-                    i === 0 ? '#C6FF3D' : i === 4 ? '#FF6A2B' : 'rgba(242,240,233,0.22)',
+                    i === 0 ? '#FF5B23' : i === 4 ? '#8C6CFF' : 'rgba(242,240,233,0.22)',
                 }}
               />
             ))}

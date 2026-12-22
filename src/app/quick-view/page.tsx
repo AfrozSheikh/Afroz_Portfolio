@@ -56,7 +56,7 @@ export default function QuickViewPage() {
             className="flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-muted transition hover:text-accent"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to 3D Exploded View</span>
+            <span>Back to the full experience</span>
           </Link>
           <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
             Quick View

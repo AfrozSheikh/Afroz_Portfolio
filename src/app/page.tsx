@@ -1,8 +1,13 @@
-import { PortfolioExperience } from '@/components/PortfolioExperience';
+import { Experience } from '@/components/Experience';
 import { buildHomeJsonLd, serializeJsonLd } from '@/lib/seo';
+import { getLiveStats } from '@/lib/stats';
 
-export default function HomePage() {
+// Re-fetch GitHub / LeetCode numbers once a day
+export const revalidate = 86400;
+
+export default async function HomePage() {
   const jsonLd = serializeJsonLd(buildHomeJsonLd());
+  const stats = await getLiveStats();
 
   return (
     <>
@@ -10,7 +15,7 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
-      <PortfolioExperience />
+      <Experience stats={stats} />
     </>
   );
 }
