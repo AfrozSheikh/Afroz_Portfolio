@@ -44,13 +44,13 @@ function Console({ reached, className }: { reached: number; className?: string }
   );
 }
 
-/** Compact one-line console for small screens */
+/** Compact one-line console for small screens, docked to the bottom like a player bar */
 function MiniConsole({ reached }: { reached: number }) {
   const total = layers.slice(0, reached).reduce((s, l) => s + l.latency, 0);
   const current = layers[Math.min(reached, layers.length) - 1];
   const done = reached >= layers.length + 1;
   return (
-    <div className="sticky top-[4.5rem] z-20 -mx-1 mb-6 flex items-center justify-between gap-3 rounded-full border border-line bg-bg/85 px-4 py-2.5 font-mono text-[10px] backdrop-blur-xl lg:hidden">
+    <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mt-10 flex items-center justify-between gap-3 rounded-full border border-line-strong bg-bg/90 px-4 py-3 font-mono text-[10px] shadow-panel backdrop-blur-xl lg:hidden">
       <span className="flex min-w-0 items-center gap-2">
         <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', done ? 'bg-cyan' : 'animate-pulse bg-accent')} />
         <span className="truncate">{done ? '← 200 OK — delivered' : current ? current.log : 'waiting for request…'}</span>
@@ -119,7 +119,7 @@ export function Stack() {
       data-field="2"
       data-field-x="-0.3"
       data-field-o="0.5"
-      data-field-mo="0.22"
+      data-field-mo="0.14"
       className="relative px-[var(--gutter)] py-28 md:py-40"
     >
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
@@ -152,7 +152,6 @@ export function Stack() {
         </div>
 
         <div className="lg:col-span-7">
-          <MiniConsole reached={reached} />
           <ol ref={listRef} className="relative">
             <div className="absolute bottom-0 left-5 top-0 w-px bg-line md:left-6" aria-hidden>
               <div ref={fillRef} className="h-full w-full origin-top scale-y-0 bg-gradient-to-b from-accent via-secondary to-cyan" />
@@ -204,7 +203,7 @@ export function Stack() {
               <div className="pipe-body">
                 <p className="pt-2 font-mono text-[10px] uppercase tracking-[0.25em] text-cyan md:pt-3">Response</p>
                 <p
-                  className="mt-2 font-display text-[clamp(3.5rem,9vw,8rem)] font-black leading-[0.85] tracking-[-0.05em] text-cyan"
+                  className="mt-2 font-display text-[clamp(2.6rem,13vw,8rem)] font-black leading-[0.85] tracking-[-0.05em] text-cyan lg:text-[clamp(3.5rem,9vw,8rem)]"
                   style={{ fontVariationSettings: "'wdth' 118" }}
                 >
                   200 OK
@@ -215,6 +214,7 @@ export function Stack() {
               </div>
             </li>
           </ol>
+          <MiniConsole reached={reached} />
         </div>
       </div>
     </section>

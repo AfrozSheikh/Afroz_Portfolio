@@ -158,7 +158,7 @@ export function Contact() {
       data-field="5"
       data-field-x="0"
       data-field-o="0.9"
-      data-field-mo="0.55"
+      data-field-mo="0.75"
       className="relative overflow-hidden px-[var(--gutter)] pb-6 pt-28 md:pt-40"
     >
       <div className="flex justify-center">

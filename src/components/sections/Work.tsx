@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 import { content, type ProjectItem } from '@/data/content';
-import { gsap } from '@/lib/motion';
+import { gsap, ScrollTrigger, tilt } from '@/lib/motion';
 import { ArrowIcon, SectionLabel } from '@/components/primitives';
 import { ProjectVisual } from '@/components/ProjectVisual';
 
@@ -15,15 +15,14 @@ function ProjectCard({ project, index, onOpen }: { project: ProjectItem; index: 
   return (
     <article
       data-card
-      className="relative shrink-0 [perspective:1400px] max-lg:sticky max-lg:top-[calc(5rem+var(--i)*14px)] max-lg:mb-8 lg:h-[76vh] lg:max-h-[760px] lg:w-[min(76vw,1120px)]"
-      style={{ '--i': index } as CSSProperties}
+      className="relative shrink-0 [perspective:1400px] max-lg:sticky max-lg:top-20 max-lg:mb-8 lg:h-[76vh] lg:max-h-[760px] lg:w-[min(76vw,1120px)]"
     >
       <div
         data-card-inner
         className="group relative h-full overflow-hidden rounded-[28px] border border-line bg-surface shadow-panel transition-colors duration-500 hover:border-line-strong lg:bg-surface/90 lg:backdrop-blur-xl"
       >
         <div className="grid h-full lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.18fr)]">
-          <div className="order-2 flex flex-col p-6 md:p-9 lg:order-1">
+          <div className="order-2 flex flex-col p-5 md:p-9 lg:order-1">
             <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-muted">
               <span>{project.indexCode}</span>
               <span>{project.year}</span>
@@ -31,18 +30,23 @@ function ProjectCard({ project, index, onOpen }: { project: ProjectItem; index: 
             <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.22em] lg:mt-auto" style={{ color: project.accent }}>
               {project.category}
             </p>
-            <h3 className="mt-3 font-display text-[clamp(2rem,3.5vw,3.7rem)] font-extrabold leading-[0.92] tracking-[-0.045em]">
+            <h3 className="mt-2 font-display text-[clamp(1.65rem,7.4vw,2.6rem)] font-extrabold leading-[0.92] tracking-[-0.045em] lg:mt-3 lg:text-[clamp(2rem,3.5vw,3.7rem)]">
               {project.name}
             </h3>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted md:text-base">{project.shortDescription}</p>
-            <ul className="mt-6 flex flex-wrap gap-1.5">
+            <p className="mt-3 line-clamp-3 max-w-md text-sm leading-relaxed text-muted md:text-base lg:mt-4 lg:line-clamp-none">
+              {project.shortDescription}
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-1.5 lg:mt-6">
               {project.techStack.slice(0, 5).map((t) => (
-                <li key={t} className="rounded-full border border-line px-3 py-1 font-mono text-[10px] text-ink/80">
+                <li
+                  key={t}
+                  className="rounded-full border border-line px-3 py-1 font-mono text-[10px] text-ink/80 max-lg:[&:nth-child(n+5)]:hidden"
+                >
                   {t}
                 </li>
               ))}
             </ul>
-            <span className="mt-8 inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em]">
+            <span className="mt-5 inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] lg:mt-8">
               <span className="grid h-10 w-10 place-items-center rounded-full border border-line-strong transition-colors duration-500 group-hover:border-ink group-hover:bg-ink group-hover:text-bg">
                 <ArrowIcon className="h-4 w-4" />
               </span>
@@ -50,18 +54,18 @@ function ProjectCard({ project, index, onOpen }: { project: ProjectItem; index: 
             </span>
           </div>
           <div
-            className="relative order-1 overflow-hidden max-lg:aspect-[4/3] lg:order-2"
+            className="relative order-1 overflow-hidden max-lg:aspect-[16/10] lg:order-2"
             style={{
               background: `radial-gradient(120% 90% at 75% 15%, ${project.accent}38, transparent 60%), radial-gradient(90% 80% at 0% 100%, ${project.accentSecondary}2b, transparent 60%), #0b0a11`,
             }}
           >
             <span
               aria-hidden
-              className="text-outline pointer-events-none absolute -left-1 -top-5 font-display text-[clamp(7rem,15vw,14rem)] font-black leading-none tracking-[-0.06em]"
+              className="text-outline pointer-events-none absolute -left-1 -top-4 font-display text-[clamp(5.5rem,15vw,14rem)] font-black leading-none tracking-[-0.06em]"
             >
               {num}
             </span>
-            <div data-visual className="absolute inset-0 p-4 md:p-8">
+            <div data-visual className="absolute inset-0 p-3 md:p-8">
               <ProjectVisual
                 kind={project.visual}
                 accent={project.accent}
@@ -181,13 +185,63 @@ export function Work({ onOpen }: { onOpen: OpenProject }) {
       });
 
       mm.add('(max-width: 1023px)', () => {
+        // Stick each card as high as possible, but never so high that its bottom (and the
+        // "Read case study" button) is hidden before the next card slides over it.
+        const placeCards = () => {
+          const probe = document.createElement('div');
+          probe.style.cssText = 'position:fixed;top:0;height:100svh;visibility:hidden;pointer-events:none';
+          document.body.appendChild(probe);
+          const viewport = probe.offsetHeight || window.innerHeight;
+          probe.remove();
+          cards.forEach((card, i) => {
+            const top = Math.min(76 + i * 12, viewport - card.offsetHeight - 14);
+            card.style.top = `${Math.round(top)}px`;
+          });
+        };
+        placeCards();
+        ScrollTrigger.addEventListener('refreshInit', placeCards);
+
         cards.forEach((card, i) => {
+          const inner = card.querySelector<HTMLElement>('[data-card-inner]')!;
+          // 3D flip-in as the card rises into view
+          gsap.fromTo(
+            inner,
+            { rotationX: 24, y: 50, transformPerspective: 1000, transformOrigin: '50% 0%' },
+            {
+              rotationX: 0,
+              y: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 55%', scrub: true },
+            }
+          );
           const next = cards[i + 1];
           if (!next) return;
           const trigger = { trigger: next, start: 'top 92%', end: 'top 20%', scrub: true };
-          gsap.to(card.querySelector('[data-card-inner]'), { scale: 0.9, ease: 'none', scrollTrigger: trigger });
+          gsap.to(inner, { scale: 0.9, ease: 'none', scrollTrigger: trigger });
           gsap.to(card.querySelector('[data-card-shade]'), { opacity: 0.72, ease: 'none', scrollTrigger: { ...trigger } });
         });
+
+        // Artwork leans with the phone when the gyroscope is available
+        const visuals = cards.map((c) => c.querySelector<HTMLElement>('[data-visual]')!);
+        gsap.set(visuals, { transformPerspective: 700 });
+        const setters = visuals.map((v) => ({
+          rx: gsap.quickTo(v, 'rotationX', { duration: 0.6, ease: 'power3' }),
+          ry: gsap.quickTo(v, 'rotationY', { duration: 0.6, ease: 'power3' }),
+        }));
+        const onTick = () => {
+          if (!tilt.active) return;
+          setters.forEach(({ rx, ry }) => {
+            ry(tilt.x * 14);
+            rx(-tilt.y * 10);
+          });
+        };
+        gsap.ticker.add(onTick);
+
+        return () => {
+          gsap.ticker.remove(onTick);
+          ScrollTrigger.removeEventListener('refreshInit', placeCards);
+          cards.forEach((c) => (c.style.top = ''));
+        };
       });
     }, rootRef);
 
@@ -204,7 +258,7 @@ export function Work({ onOpen }: { onOpen: OpenProject }) {
       data-field="3"
       data-field-x="0"
       data-field-o="0.6"
-      data-field-mo="0.28"
+      data-field-mo="0.18"
       className="relative"
     >
       <div ref={pinRef} className="relative lg:h-screen lg:overflow-hidden">

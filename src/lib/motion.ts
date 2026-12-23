@@ -74,6 +74,69 @@ export function isFinePointer() {
   return typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 
+export function isCoarsePointer() {
+  return typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+}
+
+/**
+ * Device tilt from the gyroscope, normalised to -1..1 around wherever the
+ * phone was first held. Read every frame by the particle field and the cards.
+ */
+export const tilt = { x: 0, y: 0, active: false };
+
+let tiltBound = false;
+
+/** Fired on window once the gyroscope is live. */
+export const TILT_EVENT = 'afroz:tilt';
+
+type OrientationPermission = { requestPermission?: () => Promise<'granted' | 'denied'> };
+
+/** iOS only exposes the gyroscope after an explicit, user-initiated permission prompt. */
+export function tiltNeedsPermission() {
+  if (typeof window === 'undefined' || typeof DeviceOrientationEvent === 'undefined') return false;
+  return typeof (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission === 'function';
+}
+
+export function isTiltEnabled() {
+  return tiltBound;
+}
+
+export async function enableTilt(): Promise<boolean> {
+  if (tiltBound) return true;
+  if (typeof window === 'undefined' || typeof DeviceOrientationEvent === 'undefined') return false;
+  const DOE = DeviceOrientationEvent as unknown as OrientationPermission;
+  if (typeof DOE.requestPermission === 'function') {
+    try {
+      if ((await DOE.requestPermission()) !== 'granted') return false;
+    } catch {
+      return false;
+    }
+  }
+  const clamp = gsap.utils.clamp(-1, 1);
+  let beta0: number | null = null;
+  let gamma0 = 0;
+  window.addEventListener(
+    'deviceorientation',
+    (e) => {
+      if (e.beta == null || e.gamma == null) return;
+      if (beta0 === null) {
+        beta0 = e.beta;
+        gamma0 = e.gamma;
+      }
+      // Slowly re-centre so a new resting angle becomes neutral
+      beta0 += (e.beta - beta0) * 0.004;
+      gamma0 += (e.gamma - gamma0) * 0.004;
+      tilt.x = clamp((e.gamma - gamma0) / 22);
+      tilt.y = clamp((e.beta - beta0) / 22);
+      tilt.active = true;
+    },
+    { passive: true }
+  );
+  tiltBound = true;
+  window.dispatchEvent(new Event(TILT_EVENT));
+  return true;
+}
+
 /** Tiny deterministic hash → hex string, used for fake commit hashes. */
 export function shortHash(input: string, length = 7) {
   let h1 = 0xdeadbeef;
