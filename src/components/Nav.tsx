@@ -21,6 +21,8 @@ export function Nav({ visible }: { visible: boolean }) {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('');
+  const [scrolled, setScrolled] = useState(false);
+  const scrolledRef = useRef(false);
   const openRef = useRef(false);
 
   // Reveal + hide-on-scroll + progress + active section
@@ -35,6 +37,11 @@ export function Nav({ visible }: { visible: boolean }) {
         end: 'max',
         onUpdate: (self) => {
           if (progressRef.current) progressRef.current.style.transform = `scaleX(${self.progress})`;
+          const isScrolled = self.scroll() > 40;
+          if (isScrolled !== scrolledRef.current) {
+            scrolledRef.current = isScrolled;
+            setScrolled(isScrolled);
+          }
           if (openRef.current) return;
           const hide = self.direction === 1 && self.scroll() > 240;
           gsap.to(bar, { yPercent: hide ? -120 : 0, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
@@ -117,7 +124,14 @@ export function Nav({ visible }: { visible: boolean }) {
         className="fixed inset-x-0 top-0 z-[75] opacity-0"
         style={{ visibility: visible ? 'visible' : 'hidden' }}
       >
-        <div className="flex items-center justify-between gap-4 px-[var(--gutter)] py-4 md:py-5">
+        <div
+          className={cn(
+            'flex items-center justify-between gap-4 border-b px-[var(--gutter)] transition-[background-color,border-color,padding] duration-500',
+            scrolled && !open
+              ? 'border-line bg-bg/75 py-3 backdrop-blur-xl md:py-3.5'
+              : 'border-transparent py-4 md:py-5'
+          )}
+        >
           <button
             type="button"
             onClick={() => go('top')}

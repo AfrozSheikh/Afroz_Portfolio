@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { field } from '@/lib/motion';
+import { field, tilt } from '@/lib/motion';
 
 interface ParticleFieldProps {
   onReady?: () => void;
@@ -136,7 +136,9 @@ function sampleText(
   targetWidth: number,
   weight: number,
   family: string,
-  yOffset = 0
+  yOffset = 0,
+  maxHeight = Infinity,
+  depth = 0.3
 ): Float32Array {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -175,12 +177,12 @@ function sampleText(
   if (n === 0) return out;
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
-  const scale = targetWidth / Math.max(1, maxX - minX);
+  const scale = Math.min(targetWidth / Math.max(1, maxX - minX), maxHeight / Math.max(1, maxY - minY));
   for (let i = 0; i < count; i++) {
     const j = (Math.random() * n) | 0;
     out[i * 3] = (pts[j * 2] - cx + (Math.random() - 0.5) * step) * scale;
     out[i * 3 + 1] = -(pts[j * 2 + 1] - cy + (Math.random() - 0.5) * step) * scale + yOffset;
-    out[i * 3 + 2] = (Math.random() - 0.5) * 0.3;
+    out[i * 3 + 2] = (Math.random() - 0.5) * depth;
   }
   return out;
 }
@@ -287,6 +289,12 @@ function portal(count: number, R: number): Float32Array {
   return out;
 }
 
+/** Shift a shape vertically in place (world units). */
+function lift(points: Float32Array, dy: number): Float32Array {
+  for (let i = 1; i < points.length; i += 3) points[i] += dy;
+  return points;
+}
+
 function scatter(count: number, spread: number): Float32Array {
   const out = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
@@ -324,9 +332,11 @@ export default function ParticleField({ onReady, onFail }: ParticleFieldProps) {
     }
 
     const isSmall = window.matchMedia('(max-width: 767px)').matches;
-    const lowPower = isSmall || (navigator.hardwareConcurrency ?? 8) <= 4;
-    const COUNT = lowPower ? 9000 : 18000;
-    const dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.6 : 2);
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const lowEnd = (navigator.hardwareConcurrency ?? 8) <= 4;
+    const lowPower = isSmall || lowEnd;
+    const COUNT = lowEnd ? 7000 : isSmall ? 12000 : 18000;
+    const dpr = Math.min(window.devicePixelRatio || 1, lowEnd ? 1.5 : 2);
 
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -396,16 +406,31 @@ export default function ParticleField({ onReady, onFail }: ParticleFieldProps) {
       uniforms.uMouseRadius.value = small ? 0.75 : Math.min(1.3, vw * 0.1);
       uniforms.uSpan.value = Math.min(4.5, vw * 0.42);
 
-      const nameWidth = Math.min(vw * (portrait ? 0.9 : 0.84), 12.5);
-      const nameY = portrait ? vh * 0.2 : vh * 0.08;
+      // Fit the name inside the hero's empty slot so it never collides with the copy
+      let nameWidth = Math.min(vw * (portrait ? 0.9 : 0.84), 12.5);
+      let nameHeight = Infinity;
+      let nameY = portrait ? vh * 0.2 : vh * 0.08;
+      const slot = document.querySelector<HTMLElement>('[data-hero-slot]');
+      if (slot) {
+        const r = slot.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          const pxToWorld = vh / window.innerHeight;
+          const centerY = r.top + window.scrollY + r.height / 2;
+          nameY = -(centerY / window.innerHeight - 0.5) * vh;
+          nameWidth = Math.min(r.width * pxToWorld * 0.94, 12.5);
+          nameHeight = r.height * pxToWorld * 0.78;
+        }
+      }
       const minSide = Math.min(vw, vh);
+      const stageLift = portrait ? vh * 0.11 : 0;
 
       const shapes: Float32Array[] = [
-        sampleText('AFROZ', COUNT, nameWidth, 900, displayFont, nameY),
-        planet(COUNT, minSide * (portrait ? 0.27 : 0.25)),
-        sampleText('</>', COUNT, Math.min(vw * (portrait ? 0.72 : 0.36), 5.2), 800, monoFont),
-        galaxy(COUNT, Math.max(vw, vh) * 0.42),
-        helix(COUNT, vh * 1.05, Math.min(vw * (portrait ? 0.26 : 0.12), 1.15)),
+        sampleText('AFROZ', COUNT, nameWidth, 900, displayFont, nameY, nameHeight, portrait ? 0.4 : 0.3),
+        // On phones these play out in the interlude "stages", above the caption
+        lift(planet(COUNT, minSide * (portrait ? 0.3 : 0.25)), stageLift),
+        sampleText('</>', COUNT, Math.min(vw * (portrait ? 0.78 : 0.36), 5.2), 800, monoFont, stageLift, Infinity, portrait ? 0.6 : 0.3),
+        lift(galaxy(COUNT, portrait ? vw * 0.56 : Math.max(vw, vh) * 0.42), stageLift),
+        lift(helix(COUNT, vh * (portrait ? 0.56 : 1.05), Math.min(vw * (portrait ? 0.28 : 0.12), 1.15)), stageLift),
         portal(COUNT, minSide * (portrait ? 0.38 : 0.34)),
       ];
 
@@ -430,20 +455,41 @@ export default function ParticleField({ onReady, onFail }: ParticleFieldProps) {
       outVec.set((clientX / window.innerWidth - 0.5) * vw, -(clientY / window.innerHeight - 0.5) * vh);
     };
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
       toWorld(e.clientX, e.clientY, targetMouse);
       ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
       targetStrength = 1;
     };
     const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
       onPointerMove(e);
       toWorld(e.clientX, e.clientY, uniforms.uShockPos.value);
       shockStart = clock.getElapsedTime();
     };
     const onPointerEnd = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') targetStrength = 0;
+      if (e.pointerType === 'pen') targetStrength = 0;
     };
     const onLeave = () => {
       targetStrength = 0;
+    };
+    // Touch events keep firing while the page scrolls (pointer events get cancelled),
+    // so the particles follow the finger all the way down the page.
+    const onTouchStart = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      toWorld(touch.clientX, touch.clientY, targetMouse);
+      toWorld(touch.clientX, touch.clientY, uniforms.uShockPos.value);
+      shockStart = clock.getElapsedTime();
+      targetStrength = 1;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      toWorld(touch.clientX, touch.clientY, targetMouse);
+      targetStrength = 1;
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length === 0) targetStrength = 0;
     };
 
     let resizeTimer = 0;
@@ -485,8 +531,19 @@ export default function ParticleField({ onReady, onFail }: ParticleFieldProps) {
       const targetX = desktop ? field.offsetX * vw : 0;
       points.position.x += (targetX - points.position.x) * 0.08;
 
-      rotY += (ndc.x * 0.12 - rotY) * 0.04;
-      rotX += (-ndc.y * 0.08 - rotX) * 0.04;
+      let goalY: number;
+      let goalX: number;
+      if (coarse) {
+        // No cursor on phones: tilt with the gyroscope, plus a slow sway so the depth always reads
+        const sway = tilt.active ? 0.45 : 1;
+        goalY = tilt.x * 0.3 + Math.sin(t * 0.38) * 0.22 * sway;
+        goalX = tilt.y * 0.2 + Math.sin(t * 0.29 + 1) * 0.1 * sway;
+      } else {
+        goalY = ndc.x * 0.12;
+        goalX = -ndc.y * 0.08;
+      }
+      rotY += (goalY - rotY) * 0.06;
+      rotX += (goalX - rotX) * 0.06;
       points.rotation.set(rotX, rotY, 0);
 
       renderer.render(scene, camera);
@@ -512,6 +569,10 @@ export default function ParticleField({ onReady, onFail }: ParticleFieldProps) {
       window.addEventListener('pointerup', onPointerEnd, { passive: true });
       window.addEventListener('pointercancel', onPointerEnd, { passive: true });
       document.documentElement.addEventListener('mouseleave', onLeave);
+      window.addEventListener('touchstart', onTouchStart, { passive: true });
+      window.addEventListener('touchmove', onTouchMove, { passive: true });
+      window.addEventListener('touchend', onTouchEnd, { passive: true });
+      window.addEventListener('touchcancel', onTouchEnd, { passive: true });
       window.addEventListener('resize', onResize);
       renderer.domElement.addEventListener('webglcontextlost', onContextLost);
       raf = requestAnimationFrame(tick);
@@ -526,6 +587,10 @@ export default function ParticleField({ onReady, onFail }: ParticleFieldProps) {
       window.removeEventListener('pointerup', onPointerEnd);
       window.removeEventListener('pointercancel', onPointerEnd);
       document.documentElement.removeEventListener('mouseleave', onLeave);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('resize', onResize);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       geometry.dispose();

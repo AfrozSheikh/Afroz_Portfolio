@@ -148,7 +148,7 @@ export function Journey() {
       data-field="4"
       data-field-x="-0.3"
       data-field-o="0.85"
-      data-field-mo="0.25"
+      data-field-mo="0.18"
       className="relative px-[var(--gutter)] py-28 md:py-40"
     >
       <div className="grid gap-14 lg:grid-cols-12">

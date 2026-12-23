@@ -56,7 +56,7 @@ function StatTile({ value, prefix = '', suffix = '', label, sub }: { value: numb
       className="spotlight group flex flex-col justify-between overflow-hidden rounded-3xl border border-line bg-surface/70 p-5 backdrop-blur-md md:p-7"
     >
       <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted">{label}</p>
-      <p className="mt-8 font-display text-[clamp(2.8rem,6vw,5rem)] font-black leading-none tracking-[-0.05em]" style={{ fontVariationSettings: "'wdth' 112" }}>
+      <p className="mt-6 font-display text-[clamp(2.2rem,10vw,5rem)] font-black leading-none tracking-[-0.05em] md:mt-8 lg:text-[clamp(2.8rem,5.4vw,5rem)]" style={{ fontVariationSettings: "'wdth' 112" }}>
         {prefix}
         <span data-count={value}>0</span>
         <span className="text-accent">{suffix}</span>
@@ -229,7 +229,7 @@ export function About({ stats }: { stats: LiveStats }) {
       data-field="1"
       data-field-x="0.26"
       data-field-o="0.95"
-      data-field-mo="0.3"
+      data-field-mo="0.16"
       className="relative px-[var(--gutter)] py-28 md:py-40"
     >
       <div className="grid gap-10 lg:grid-cols-12">
